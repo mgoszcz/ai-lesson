@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kto zjadl ostatnie ciastko?</title>
+  <style>
+    :root {
+      --ink: #263238;
+      --paper: #fff7e8;
+      --sky: #7ec8e3;
+      --mint: #72d6a0;
+      --honey: #f7b32b;
+      --coral: #f26d5b;
+      --violet: #8b7cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    main {
+      width: min(1100px, 100%);
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 58px);
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: clamp(18px, 2.5vw, 28px);
+      margin: 0 0 22px;
+      font-weight: 700;
+    }
+
+    .game {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .map, .panel {
+      border: 4px solid var(--ink);
+      background: white;
+      border-radius: 18px;
+      min-height: 470px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .room {
+      position: absolute;
+      border: 3px solid rgba(38, 50, 56, 0.55);
+      background: #ffe3ad;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .garden {
+      position: absolute;
+      right: 18px;
+      top: 26px;
+      bottom: 26px;
+      width: 38%;
+      background: #bde8b2;
+      border: 3px solid rgba(38, 50, 56, 0.55);
+      border-radius: 18px;
+      display: grid;
+      place-items: end center;
+      padding-bottom: 22px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .spot {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 4px solid var(--ink);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .spot:hover {
+      transform: scale(1.08);
+    }
+
+    .spot.locked {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .place {
+      font-size: 30px;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .clue {
+      font-size: 24px;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .question {
+      font-size: 40px;
+      font-weight: 900;
+      text-align: center;
+      margin: 10px 0;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      font-size: 28px;
+      font-weight: 900;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      background: var(--sky);
+      color: var(--ink);
+      padding: 16px 10px;
+      cursor: pointer;
+    }
+
+    .message {
+      min-height: 58px;
+      font-size: 23px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px;
+      border-radius: 12px;
+      background: #eef7fb;
+    }
+
+    .final {
+      font-size: 31px;
+      font-weight: 900;
+      text-align: center;
+      color: #0b6b3a;
+      margin-top: auto;
+    }
+
+    @media (max-width: 850px) {
+      .game {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kto zjadl ostatnie ciastko?</h1>
+    <p class="subtitle">Rozwiazuj zadania i odkrywaj kolejne tropy.</p>
+
+    <section class="game">
+      <div class="map" aria-label="Mapa domu i ogrodu">
+        <div class="room" style="left: 18px; top: 24px; width: 31%; height: 28%;">Kuchnia</div>
+        <div class="room" style="left: 36%; top: 24px; width: 23%; height: 28%;">Salon</div>
+        <div class="room" style="left: 18px; top: 58%; width: 41%; height: 28%;">Korytarz</div>
+        <div class="garden">Ogród</div>
+        <button class="spot" data-index="0" style="left: 22%; top: 29%; background: var(--sky);">1</button>
+        <button class="spot locked" data-index="1" style="left: 45%; top: 29%; background: var(--mint);">2</button>
+        <button class="spot locked" data-index="2" style="left: 34%; top: 66%; background: var(--honey);">3</button>
+        <button class="spot locked" data-index="3" style="left: 73%; top: 36%; background: var(--coral);">4</button>
+        <button class="spot locked" data-index="4" style="left: 83%; top: 68%; background: var(--violet);">5</button>
+      </div>
+
+      <div class="panel">
+        <p class="place" id="place">Kliknij punkt 1</p>
+        <p class="clue" id="clue">Detektywi zaczynaja w kuchni.</p>
+        <div class="question" id="question">Gotowi?</div>
+        <div class="answers" id="answers"></div>
+        <div class="message" id="message">Najpierw klikamy pierwszy trop.</div>
+        <div class="final" id="final"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const clues = [
+      {
+        place: "Kuchnia",
+        clue: "Na stole stoi pusty talerzyk i kilka okruszkow.",
+        question: "7 + 5 = ?",
+        answers: [10, 12, 14],
+        correct: 12,
+        ok: "Okruszki prowadza do salonu."
+      },
+      {
+        place: "Salon",
+        clue: "Na kanapie lezy maly okruszek czekolady.",
+        question: "15 - 6 = ?",
+        answers: [8, 9, 11],
+        correct: 9,
+        ok: "Ktos mial tez kubek mleka."
+      },
+      {
+        place: "Korytarz",
+        clue: "Na podlodze widac duze slady kapci.",
+        question: "6 + 8 = ?",
+        answers: [12, 14, 16],
+        correct: 14,
+        ok: "Slady wygladaja bardzo doroslo."
+      },
+      {
+        place: "Taras",
+        clue: "Na stoliku stoi pusty kubek po mleku.",
+        question: "18 - 7 = ?",
+        answers: [10, 11, 12],
+        correct: 11,
+        ok: "Obok kubka lezy papierek po czekoladzie."
+      },
+      {
+        place: "Koc w ogrodzie",
+        clue: "Na kocu lezy ostatni okruszek i bardzo niewinna mina taty.",
+        question: "9 + 6 = ?",
+        answers: [13, 15, 16],
+        correct: 15,
+        ok: "Zagadka rozwiazana!"
+      }
+    ];
+
+    let unlocked = 0;
+    let current = null;
+
+    const place = document.querySelector("#place");
+    const clue = document.querySelector("#clue");
+    const question = document.querySelector("#question");
+    const answers = document.querySelector("#answers");
+    const message = document.querySelector("#message");
+    const final = document.querySelector("#final");
+    const spots = [...document.querySelectorAll(".spot")];
+
+    function updateLocks() {
+      spots.forEach((spot, index) => {
+        spot.classList.toggle("locked", index > unlocked);
+      });
+    }
+
+    function showClue(index) {
+      if (index > unlocked) {
+        message.textContent = "Ten trop jest jeszcze zamkniety.";
+        return;
+      }
+      current = index;
+      const item = clues[index];
+      place.textContent = item.place;
+      clue.textContent = item.clue;
+      question.textContent = item.question;
+      message.textContent = "Policzcie razem i wybierzcie odpowiedz.";
+      final.textContent = "";
+      answers.innerHTML = "";
+      item.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.textContent = answer;
+        button.addEventListener("click", () => checkAnswer(answer));
+        answers.appendChild(button);
+      });
+    }
+
+    function checkAnswer(answer) {
+      const item = clues[current];
+      if (answer !== item.correct) {
+        message.textContent = "To byl dobry test pomylki. Sprobujmy jeszcze raz!";
+        return;
+      }
+
+      message.textContent = item.ok;
+      if (current === clues.length - 1) {
+        final.textContent = "To tata zjadl ostatnie ciastko!";
+      } else {
+        unlocked = Math.max(unlocked, current + 1);
+        updateLocks();
+      }
+    }
+
+    spots.forEach(spot => {
+      spot.addEventListener("click", () => showClue(Number(spot.dataset.index)));
+    });
+
+    updateLocks();
+  </script>
+</body>
+</html>
